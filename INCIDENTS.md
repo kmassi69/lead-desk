@@ -17,3 +17,9 @@
 - Why it worked locally: a laptop runs one long-lived copy.
 - Fix: count today's leads (IST day) from the database.
 - Test: stats.test.js uses two app copies on one database and checks the IST day.
+
+## 3. The leads list is slow
+- Found: the list route queried the database inside a loop.
+- Cause: two extra queries per lead, each about 10 ms in production.
+- Fix: one query with a join and a count subquery, plus an index on notes.lead_id.
+- Test: list-performance.test.js requires 2 queries for 50 leads (it was 102).
