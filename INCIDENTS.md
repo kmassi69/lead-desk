@@ -23,3 +23,11 @@
 - Cause: two extra queries per lead, each about 10 ms in production.
 - Fix: one query with a join and a count subquery, plus an index on notes.lead_id.
 - Test: list-performance.test.js requires 2 queries for 50 leads (it was 102).
+
+## 4. A sales manager can see Accounts leads
+- Found: compared access.js with its own comment, then checked every route that reads a lead.
+- Cause: managers had no team filter, and the by-ID routes had no access check.
+- Fix: filter managers by team; both by-ID routes now use the same rule and return 404.
+- Test: access.test.js.
+- Limit: there is no login, so the x-user-id header is trusted.
+
