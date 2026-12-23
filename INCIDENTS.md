@@ -31,3 +31,9 @@
 - Test: access.test.js.
 - Limit: there is no login, so the x-user-id header is trusted.
 
+## 5. Notes show up empty
+- Found: the API reads notes.content, so I checked the migration that fills it.
+- Cause: 003 used `WHERE content IS NOT NULL`, so nothing was copied. seed.js also only wrote body.
+- Fix: new migration 005 copies the text; seed.js writes both columns. 003 is unchanged. No data was lost.
+- Test: notes-migration.test.js.
+
