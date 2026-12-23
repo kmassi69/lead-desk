@@ -1,17 +1,14 @@
 import express from 'express';
 import { createMailer } from './lib/mailer.js';
 import { leadScope } from './lib/access.js';
-import { runDigest } from './lib/digest.js';
-
+import { runDigest, digestWindow } from './lib/digest.js';
 const TEAMS = ['sales', 'accounts'];
 
 export function createApp({ db, mailer = createMailer(db), clock = () => new Date() } = {}) {
   const app = express();
   app.use(express.json());
 
-  // Counter for the dashboard. Reset when the day changes.
-  let leadsToday = 0;
-  let counterDay = clock().toDateString();
+ 
 
   function currentUser(req) {
     const id = Number(req.get('x-user-id'));
@@ -50,16 +47,17 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
       .prepare('INSERT INTO leads (name, email, phone, message, team, submission_id) VALUES (?, ?, ?, ?, ?, ?)')
       .run(name.trim(), email.trim(), phone ?? null, message.trim(), leadTeam, submission_id ?? null);
 
-    if (clock().toDateString() !== counterDay) {
-      counterDay = clock().toDateString();
-      leadsToday = 0;
-    }
-    leadsToday += 1;
 
     res.status(201).json({ id: Number(result.lastInsertRowid) });
   });
 
+    // Counted from the database because several API copies run at once.
   app.get('/api/stats', (req, res) => {
+    // digestWindow() returns the day before its argument, so pass tomorrow to get today.
+    const { start, end } = digestWindow(new Date(clock().getTime() + 24 * 60 * 60 * 1000));
+    const { leadsToday } = db
+      .prepare('SELECT COUNT(*) AS leadsToday FROM leads WHERE created_at >= ? AND created_at <= ?')
+      .get(start.toISOString(), end.toISOString());
     res.json({ leadsToday });
   });
 

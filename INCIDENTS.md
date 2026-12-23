@@ -10,3 +10,10 @@
 - Fix: added +05:30 to the start time.
 - Test: digest.test.js runs in UTC and checks both edges of the day.
 - Follow-up: check leads missed by earlier summaries.
+
+## 2. "Leads today" drops to zero
+- Found: the count was a variable in app.js; the README says Lambda runs several copies.
+- Cause: each copy kept its own count, and new copies started at 0.
+- Why it worked locally: a laptop runs one long-lived copy.
+- Fix: count today's leads (IST day) from the database.
+- Test: stats.test.js uses two app copies on one database and checks the IST day.
