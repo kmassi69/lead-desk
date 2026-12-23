@@ -37,3 +37,10 @@
 - Fix: new migration 005 copies the text; seed.js writes both columns. 003 is unchanged. No data was lost.
 - Test: notes-migration.test.js.
 
+## 6. Duplicate leads and thank-you emails
+- Found: the server stored submission_id but never checked it.
+- Cause: a second tap was a second request, with its own lead and email.
+- Fix: unique index (migration 006); save first and email only if the lead is new. A code check alone could let two simultaneous requests through.
+- Behaviour change: if the email fails, the lead is kept and the error is logged; the email is not retried.
+- Existing duplicates: left for the sales team to review.
+- Test: duplicates.test.js.
